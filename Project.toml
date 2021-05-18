@@ -1,0 +1,4 @@
+name = "MeshlessInterpolate"
+uuid = "53dc9c13-552f-431a-ae0d-c86b2ae087f2"
+authors = ["sam <samadritakarmakar@gmail.com>"]
+version = "0.1.0"
