@@ -162,7 +162,8 @@ function interpolateRbf(rbfInstance::Rbf, position::AbstractArray{Float64})
         return reshape(M*rbfInstance.w, 2,2)
     elseif size(rbfInstance.w, 2) == 9
         return reshape(M*rbfInstance.w, 3,3)
-    else
+    elseif size(rbfInstance.w, 2) == 81
+        return reshape(M*rbfInstance.w, 3,3,3,3)
         error("Unidentified result size of $(size(M*rbfInstance.w))")
     end
 end
