@@ -1,0 +1,55 @@
+include("../rbf.jl")
+Plots.pyplot()
+function Dim1_Eg()
+    #f(x) = exp(x*cos(3*π*x))
+    #f(x) = x^2*abs(x)-abs(x)
+    f(x) = 1/(1+100.0*x^2)
+    #f(x) = x^2+1e-3
+    #f(x) = 3x+2.0
+
+    noOfSpcmn =21
+    N = noOfSpcmn-1
+    startPt = -1.0
+    endPt = 1.0
+    p = LinRange(startPt,endPt,noOfSpcmn)
+    #p = cos.((2*collect(1:noOfSpcmn) .-1)*π ./(2*noOfSpcmn))
+    #T = 2.0
+    #sort!(p)
+    #println(p)
+    sp = f.(p)
+    #α = 1/N^(-1/4)
+    #h = abs(startPt-endPt)/N
+    #println("α = ", α, " h^2 = ", h^2)
+    #ϵ = 2.0#α/h#3.0
+    #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
+    ϵ = 4.6#N/12
+    println("OptimizedGaussianShapeParameter = ", ϵ)
+    rbf = generateRbf(sp, p, polyharmonic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-10)
+    noOfPickPts =Int64(10*noOfSpcmn*abs(startPt-endPt))
+    p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)
+    sp2 = zeros(noOfPickPts)
+    for i ∈ 1:noOfPickPts
+        sp2[i] = interpolateRbf(rbf, [p2[i]])[1]
+    end
+    plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
+    plot!(plt1, p2, f.(p2), label = "Actual Function")
+    plot!(plt1, p, sp, label = "Sample Points-$(length(p))", linealpha = 0.0, markershape = :circle)
+    ylabel!("Value")
+    xlabel!("Position")
+    display(plt1)
+
+    plt2 = plot(p2, abs.(sp2-f.(p2))./abs.(f.(p2)), reuse = false, label = "Relative Error in Approximation")
+    plot!(p, (sp-f.(p)), label = "Sample Points", linealpha = 0.0, markershape = :circle)
+    sp3 = zeros(length(p))
+    for i ∈ 1:length(p)
+        sp3[i] = interpolateRbf(rbf, [p[i]])[1]
+    end
+    plot!(p, (sp3-f.(p)), label = "Error at Sample Points", linealpha = 0.0, markershape = :circle)
+    #xlims!(-2.0, 2.0)
+    #ylims!(0.0, 1.0)
+    ylabel!("Error")
+    xlabel!("Position")
+    display(plt2)
+    plotRbf(rbf)
+    return nothing
+end 

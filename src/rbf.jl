@@ -1,1 +1,199 @@
-struct rbf end
+using LinearAlgebra, SparseArrays, Plots, Tensors
+struct Rbf
+    refPositions::Array{Float64}
+    rbFunction::Function
+    rbfParameters::Tuple
+    w::Array{Float64}
+end
+
+function createSpecimen(datatype::Type, defaultLength = 3)
+    if datatype == Float64
+        return zeros(0)
+    elseif (datatype <: AbstractArray{Float64, 1})
+        return zeros(0, defaultLength)
+    elseif (datatype <: AbstractArray{Float64, 2})
+        return zeros(0, defaultLength != 3 ? defaultLength : 9)
+    elseif (datatype <: AbstractArray{Float64, 4})
+        return zeros(0, defaultLength != 3 ? defaultLength : 81)
+    else
+        return error("Unsupported Specimen Data-type: $datatype")
+    end
+end
+
+function addSpecimen(specimen::Array{Float64}, data::Float64)
+    return [specimen..., data]
+end
+
+function addSpecimen(specimen::Array{Float64}, data::AbstractArray{Float64})
+    return vcat(specimen, (data[1:end])')
+end
+
+function gaussian(r::Float64, parameter::Tuple{Float64}=(1.0,))
+    ϵ, =  parameter
+    return exp(-(ϵ*r)^2)
+end
+
+function multiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
+    ϵ, =  parameter
+    return sqrt(1+(ϵ*r)^2)
+end
+
+function inverseQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
+    ϵ, =  parameter
+    return 1.0/(1+(ϵ*r)^2)
+end
+
+function inverseMultiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
+    ϵ, =  parameter
+    return 1.0/sqrt(1+(ϵ*r)^2)
+end
+
+function polyharmonic(r::Float64, parameter::Tuple{Float64} = (3, ))
+    k, = parameter
+    return mod(k, 2) == 0 ? (r^(k))*log(r^r) : r^k
+end
+
+function mixed(r::Float64, parameter::Tuple{Float64} = (1.0, ))
+    return gaussian(r, parameter)+polyharmonic(r, (3.0,))
+end
+
+function getDistance(currentCoord::AbstractArray{Float64},coordRef::AbstractArray{Float64})
+    return norm(currentCoord - coordRef)
+end
+
+function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; distantRbfVal = 1e-3)
+    if (size(coordArray, 2) == 1)
+        coordArray = coordArray'
+    end
+    dims = size(coordArray, 1)
+    maxPos = zeros(Int64, dims)
+    minPos = zeros(Int64, dims)
+    for dim ∈ 1:dims
+        dump, maxPos[dim] = findmax(coordArray[dim,:])
+        dump, minPos[dim] = findmin(coordArray[dim, :])
+    end
+    r_max = 0.0
+    #println(dims)
+    for dim ∈ 1:dims
+        r = getDistance(coordArray[:, maxPos[dim]], coordArray[:, minPos[dim]])
+        #println(coordArray[:, maxPos[dim]], coordArray[:, minPos[dim]])
+        r_max = max(r, r_max)
+    end
+    #return sqrt(-log(10^(-5.0)))/r_max
+    δ = distantRbfVal
+    return sqrt(-log(δ))/r_max
+end
+
+function generateRbfMatrix(specimen::Array{Float64}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple)
+    if (size(coordArray, 2) == 1)
+        coordArray = coordArray'
+    end
+    length_specimen = size(specimen, 1)
+    noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
+    #@assert noOfSpecimens == size(coordArray, 2) "Length_specimen/specimenDim must be equal to the number of columns in coordArray."
+    M = zeros(length_specimen, length_specimen)
+    for col ∈ 1:noOfSpecimens
+        refCoord = coordArray[:,col]
+        for row ∈ 1:noOfSpecimens
+            r = getDistance(coordArray[:,row], refCoord)
+            rbfVal = rbFunction(r, rbfParameters)
+            M[row, col] = rbfVal
+        end
+    end
+    return Symmetric(M)
+end
+
+function generateRbf(specimen::Array{Float64}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple;
+    method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4)
+    if (size(coordArray, 2) == 1)
+        coordArray = coordArray'
+    end
+    if method == :linear
+        w = generateRbfMatrix(specimen, coordArray, rbFunction, rbfParameters)\specimen
+    elseif method == :svd
+        M = generateRbfMatrix(specimen, coordArray, rbFunction, rbfParameters)
+        U, λ, Vt = svd(M)
+        invS = spzeros(length(λ), length(λ))
+        i = 1
+        while (i <= length(λ))# && λ[i]/λ[1] >=cutOffRatio)
+            if ( λ[i]/λ[1] >=cutOffRatio)
+                invS[i,i] = 1/λ[i]
+            end
+            i += 1
+        end
+        #w = U*invS*U'*specimen
+        w = Vt*invS*U'*specimen
+    elseif method == :lagrange
+        M = generateRbfMatrix(specimen, coordArray, rbFunction, rbfParameters)
+        w = (M'*M + λ*one(M))\(M'*specimen)
+    else
+        error("Option $method does not exist")
+    end
+    return Rbf(coordArray, rbFunction, rbfParameters, w)
+end
+
+function interpolateRbf(rbfInstance::Rbf, position::AbstractArray{Float64})
+    if (size(position, 2) == 1)
+        position = position'
+    end
+    length_specimen = size(rbfInstance.w, 1)
+    coordArray = rbfInstance.refPositions
+    rbFunction = rbfInstance.rbFunction
+    rbfParameters = rbfInstance.rbfParameters
+    
+    noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
+
+    #@assert noOfSpecimens == size(coordArray, 2) "Length_specimen/specimenDim must be equal to the number of columns in coordArray."
+
+    M = zeros(1, length_specimen)
+    for col ∈ 1:noOfSpecimens
+        refCoord = position
+        for row ∈ 1:1
+            r = getDistance(coordArray[:,col], refCoord)
+            rbfVal = rbFunction(r, rbfParameters)
+            M[row, col] = rbfVal
+        end
+    end
+    if size(rbfInstance.w, 2) ==1
+        return (M*rbfInstance.w)[1]
+    elseif size(rbfInstance.w, 2) == 3
+        return M*rbfInstance.w
+    elseif size(rbfInstance.w, 2) == 4
+        return reshape(M*rbfInstance.w, 2,2)
+    elseif size(rbfInstance.w, 2) == 9
+        return reshape(M*rbfInstance.w, 3,3)
+    else
+        error("Unidentified result size of $(size(M*rbfInstance.w))")
+    end
+end
+
+function plotRbf(rbfInstance::Rbf)
+    #specimenDim = rbfInstance.specimenDim
+    length_specimen = length(rbfInstance.w)
+    coordArray = rbfInstance.refPositions
+    rbFunction = rbfInstance.rbFunction
+    rbfParameters = rbfInstance.rbfParameters
+
+    noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
+
+    r = zeros(noOfSpecimens^2)
+    k = 1
+    for col ∈ 1:noOfSpecimens
+        refCoord = coordArray[:,col]
+        for row ∈ 1:noOfSpecimens
+            r[k] = getDistance(coordArray[:,row], refCoord)
+            k += 1
+        end
+    end
+    max_r = maximum(r)
+    min_r = minimum(r)
+    p = LinRange(min_r,max_r,200)
+    rbfVal = zeros(length(p))
+    for i ∈ 1:length(p)
+        rbfVal[i] = rbFunction(p[i], rbfParameters)
+    end
+    plt1 = plot(p, rbfVal, reuse = false, label = "$rbFunction, parameter = $(rbfInstance.rbfParameters), End-Value = $(rbfVal[end]))")
+    ylabel!("Radial Basis Function")
+    xlabel!("Distance")
+    display(plt1)
+end
