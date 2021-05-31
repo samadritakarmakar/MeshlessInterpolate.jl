@@ -1,3 +1,4 @@
+using LinearAlgebra, SparseArrays, Plots, Tensors
 include("../rbf.jl")
 Plots.pyplot()
 function Dim1_Eg()
@@ -7,7 +8,7 @@ function Dim1_Eg()
     #f(x) = x^2+1e-3
     #f(x) = 3x+2.0
 
-    noOfSpcmn =21
+    noOfSpcmn =31
     N = noOfSpcmn-1
     startPt = -1.0
     endPt = 1.0
@@ -24,12 +25,12 @@ function Dim1_Eg()
     #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
     ϵ = 4.6#N/12
     println("OptimizedGaussianShapeParameter = ", ϵ)
-    rbf = generateRbf(sp, p, polyharmonic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-10)
+    rbf = generateRbf(p, sp, polyharmonic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-10)
     noOfPickPts =Int64(10*noOfSpcmn*abs(startPt-endPt))
     p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)
     sp2 = zeros(noOfPickPts)
     for i ∈ 1:noOfPickPts
-        sp2[i] = interpolateRbf(rbf, [p2[i]])[1]
+        sp2[i] = interpolateRbf([p2[i]], rbf)[1]
     end
     plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
     plot!(plt1, p2, f.(p2), label = "Actual Function")
@@ -42,7 +43,7 @@ function Dim1_Eg()
     plot!(p, (sp-f.(p)), label = "Sample Points", linealpha = 0.0, markershape = :circle)
     sp3 = zeros(length(p))
     for i ∈ 1:length(p)
-        sp3[i] = interpolateRbf(rbf, [p[i]])[1]
+        sp3[i] = interpolateRbf([p[i]], rbf)[1]
     end
     plot!(p, (sp3-f.(p)), label = "Error at Sample Points", linealpha = 0.0, markershape = :circle)
     #xlims!(-2.0, 2.0)

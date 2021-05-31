@@ -1,5 +1,12 @@
 module MeshlessInterpolate
+using LinearAlgebra, Plots
 
-abstract type MeshlessInterpolate end
+include("rbf.jl")
+
+#From rbf.jl
+export Rbf, createSpecimen, addSpecimen
+export gaussian, multiQuadratic, inverseQuadratic, inverseMultiQuadratic, polyharmonic, mixed
+export getOptimizedGaussianShapeParameter
+export getDistance, generateRbfMatrix, generateRbf, interpolateRbf, plotRbf
 
 end # module

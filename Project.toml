@@ -2,3 +2,7 @@ name = "MeshlessInterpolate"
 uuid = "53dc9c13-552f-431a-ae0d-c86b2ae087f2"
 authors = ["sam <samadritakarmakar@gmail.com>"]
 version = "0.1.0"
+
+[deps]
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"

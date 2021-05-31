@@ -1,4 +1,4 @@
-using LinearAlgebra, SparseArrays, Plots, Tensors
+#using LinearAlgebra, SparseArrays, Plots, Tensors
 struct Rbf
     refPositions::Array{Float64}
     rbFunction::Function
@@ -58,10 +58,12 @@ function mixed(r::Float64, parameter::Tuple{Float64} = (1.0, ))
 end
 
 function getDistance(currentCoord::AbstractArray{Float64},coordRef::AbstractArray{Float64})
+    #println("currentCoord = ", currentCoord)
+    #println("coordRef = ", coordRef)
     return norm(currentCoord - coordRef)
 end
 
-function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; distantRbfVal = 1e-3)
+function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; distantRbfVal = 1e-200)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
@@ -84,7 +86,7 @@ function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; 
     return sqrt(-log(δ))/r_max
 end
 
-function generateRbfMatrix(specimen::Array{Float64}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple)
+function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Array{Float64}, rbFunction::Function, rbfParameters::Tuple)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
@@ -103,15 +105,15 @@ function generateRbfMatrix(specimen::Array{Float64}, coordArray::AbstractArray{F
     return Symmetric(M)
 end
 
-function generateRbf(specimen::Array{Float64}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple;
+function generateRbf(coordArray::AbstractArray{Float64}, specimen::Array{Float64}, rbFunction::Function, rbfParameters::Tuple;
     method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
     if method == :linear
-        w = generateRbfMatrix(specimen, coordArray, rbFunction, rbfParameters)\specimen
+        w = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters)\specimen
     elseif method == :svd
-        M = generateRbfMatrix(specimen, coordArray, rbFunction, rbfParameters)
+        M = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters)
         U, λ, Vt = svd(M)
         invS = spzeros(length(λ), length(λ))
         i = 1
@@ -124,7 +126,7 @@ function generateRbf(specimen::Array{Float64}, coordArray::AbstractArray{Float64
         #w = U*invS*U'*specimen
         w = Vt*invS*U'*specimen
     elseif method == :lagrange
-        M = generateRbfMatrix(specimen, coordArray, rbFunction, rbfParameters)
+        M = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters)
         w = (M'*M + λ*one(M))\(M'*specimen)
     else
         error("Option $method does not exist")
@@ -132,10 +134,10 @@ function generateRbf(specimen::Array{Float64}, coordArray::AbstractArray{Float64
     return Rbf(coordArray, rbFunction, rbfParameters, w)
 end
 
-function interpolateRbf(rbfInstance::Rbf, position::AbstractArray{Float64})
-    if (size(position, 2) == 1)
+function interpolateRbf(position::AbstractArray{Float64}, rbfInstance::Rbf)
+    #=if (size(position, 2) == 1)
         position = position'
-    end
+    end=#
     length_specimen = size(rbfInstance.w, 1)
     coordArray = rbfInstance.refPositions
     rbFunction = rbfInstance.rbFunction
@@ -157,7 +159,7 @@ function interpolateRbf(rbfInstance::Rbf, position::AbstractArray{Float64})
     if size(rbfInstance.w, 2) ==1
         return (M*rbfInstance.w)[1]
     elseif size(rbfInstance.w, 2) == 3
-        return M*rbfInstance.w
+        return reshape(M*rbfInstance.w, 3)
     elseif size(rbfInstance.w, 2) == 4
         return reshape(M*rbfInstance.w, 2,2)
     elseif size(rbfInstance.w, 2) == 9
@@ -170,7 +172,7 @@ end
 
 function plotRbf(rbfInstance::Rbf)
     #specimenDim = rbfInstance.specimenDim
-    length_specimen = length(rbfInstance.w)
+    length_specimen = size(rbfInstance.w, 1)
     coordArray = rbfInstance.refPositions
     rbFunction = rbfInstance.rbFunction
     rbfParameters = rbfInstance.rbfParameters
