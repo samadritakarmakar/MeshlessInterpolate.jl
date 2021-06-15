@@ -157,7 +157,7 @@ function interpolateRbf(position::AbstractArray{Float64}, rbfInstance::Rbf)
         end
     end
     if size(rbfInstance.w, 2) ==1
-        return (M*rbfInstance.w)[1]
+        return (M*rbfInstance.w)
     elseif size(rbfInstance.w, 2) == 3
         return reshape(M*rbfInstance.w, 3)
     elseif size(rbfInstance.w, 2) == 4
