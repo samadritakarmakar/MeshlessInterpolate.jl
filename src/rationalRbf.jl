@@ -8,7 +8,7 @@ struct RationalRbf
     w_q::Array{Float64}
 end
 
-function generateRationalRbf(coordArray::AbstractArray{Float64}, specimen::Array{Float64}, rbFunction::Function, rbfParameters::Tuple)
+function generateRationalRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
@@ -61,7 +61,7 @@ function interpolateRationalRbf(position::AbstractArray{Float64}, rbfInstance::R
     end
     result = (M*w_p)./(M*w_q)
     if size(w_p, 2) ==1
-        return (result)[1]
+        return (result)
     elseif size(w_p, 2) == 3
         return reshape(result, 3)
     elseif size(w_p, 2) == 4

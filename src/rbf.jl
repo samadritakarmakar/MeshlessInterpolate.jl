@@ -86,7 +86,7 @@ function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; 
     return sqrt(-log(δ))/r_max
 end
 
-function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Array{Float64}, rbFunction::Function, rbfParameters::Tuple)
+function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
@@ -105,7 +105,7 @@ function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Array{F
     return Symmetric(M)
 end
 
-function generateRbf(coordArray::AbstractArray{Float64}, specimen::Array{Float64}, rbFunction::Function, rbfParameters::Tuple;
+function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple;
     method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
