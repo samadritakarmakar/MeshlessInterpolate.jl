@@ -87,9 +87,9 @@ function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; 
 end
 
 function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple)
-    if (size(coordArray, 2) == 1)
+    #=if (size(coordArray, 2) == 1)
         coordArray = coordArray'
-    end
+    end=#
     length_specimen = size(specimen, 1)
     noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
     #@assert noOfSpecimens == size(coordArray, 2) "Length_specimen/specimenDim must be equal to the number of columns in coordArray."
@@ -98,8 +98,9 @@ function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Abstrac
         refCoord = coordArray[:,col]
         for row ∈ 1:noOfSpecimens
             r = getDistance(coordArray[:,row], refCoord)
-            rbfVal = rbFunction(r, rbfParameters)
-            M[row, col] = rbfVal
+            #rbfVal = rbFunction(r, rbfParameters)
+            #M[row, col] = rbfVal
+            M[row, col] = rbFunction(r, rbfParameters)
         end
     end
     return Symmetric(M)
@@ -152,8 +153,9 @@ function interpolateRbf(position::AbstractArray{Float64}, rbfInstance::Rbf)
         refCoord = position
         for row ∈ 1:1
             r = getDistance(coordArray[:,col], refCoord)
-            rbfVal = rbFunction(r, rbfParameters)
-            M[row, col] = rbfVal
+            #rbfVal = rbFunction(r, rbfParameters)
+            #M[row, col] = rbfVal
+            M[row, col] = rbFunction(r, rbfParameters)
         end
     end
     if size(rbfInstance.w, 2) ==1

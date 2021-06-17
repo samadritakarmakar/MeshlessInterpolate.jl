@@ -34,7 +34,7 @@ function Dim1_Eg()
         sp2[i] = interpolateRbf([p2[i]], rbf)[1]
     end
     #println(sp2)
-    plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
+    #=plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
     plot!(plt1, p2, f.(p2), label = "Actual Function")
     plot!(plt1, p, sp, label = "Sample Points-$(length(p))", linealpha = 0.0, markershape = :circle)
     ylabel!("Value")
@@ -53,6 +53,6 @@ function Dim1_Eg()
     ylabel!("%age Relative Error")
     xlabel!("Position")
     display(plt2)
-    plotRbf(rbf)
+    plotRbf(rbf)=#
     return nothing
 end 
