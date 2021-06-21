@@ -135,32 +135,33 @@ function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray
     return Rbf(coordArray, rbFunction, rbfParameters, w)
 end
 
-function interpolateRbf(position::AbstractArray{Float64}, rbfInstance::Rbf)
-    #=if (size(position, 2) == 1)
-        position = position'
+function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf)
+    #=if (size(positions, 2) == 1)
+        positions = positions'
     end=#
     length_specimen = size(rbfInstance.w, 1)
     coordArray = rbfInstance.refPositions
     rbFunction = rbfInstance.rbFunction
     rbfParameters = rbfInstance.rbfParameters
-    
+    w = rbfInstance.w
     noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
 
     #@assert noOfSpecimens == size(coordArray, 2) "Length_specimen/specimenDim must be equal to the number of columns in coordArray."
 
-    M = zeros(1, length_specimen)
+    #=M = zeros(size(positions, 2), length_specimen)
     for col ∈ 1:noOfSpecimens
-        refCoord = position
-        for row ∈ 1:1
-            r = getDistance(coordArray[:,col], refCoord)
+        #refCoord = positions
+        for row ∈ 1:size(positions, 2)
+            #r = getDistance(refCoord, coordArray[:,col])
             #rbfVal = rbFunction(r, rbfParameters)
             #M[row, col] = rbfVal
+            r = getDistance(positions[:,row], coordArray[:,col])
             M[row, col] = rbFunction(r, rbfParameters)
         end
     end
     if size(rbfInstance.w, 2) ==1
         return (M*rbfInstance.w)
-    elseif size(rbfInstance.w, 2) == 3
+    elseif size(rbfInstance.w, 2, ) == 3
         return reshape(M*rbfInstance.w, 3)
     elseif size(rbfInstance.w, 2) == 4
         return reshape(M*rbfInstance.w, 2,2)
@@ -169,7 +170,37 @@ function interpolateRbf(position::AbstractArray{Float64}, rbfInstance::Rbf)
     elseif size(rbfInstance.w, 2) == 81
         return reshape(M*rbfInstance.w, 3,3,3,3)
         error("Unidentified result size of $(size(M*rbfInstance.w))")
+    end=#
+    
+    totalIndependentDims = size(rbfInstance.w, 2)
+    totalSols = size(positions, 2)
+    result = zeros(totalIndependentDims, totalSols)
+    M = zeros(totalSols, length_specimen)
+    @Threads.threads for row ∈ 1:totalSols
+        for col ∈ 1:length_specimen
+            r = getDistance(positions[:,row], coordArray[:,col])
+            M[row, col] = rbFunction(r, rbfParameters)
+        end
+        for independentDim ∈ 1:totalIndependentDims
+            for col ∈ 1:length_specimen
+                result[independentDim, row] += M[row, col]*w[col, independentDim]
+            end
+        end
     end
+    if totalIndependentDims == 1
+        return reshape(result, totalSols, 1)
+    elseif totalIndependentDims == 3
+        return reshape(result, 3, totalSols)
+    elseif totalIndependentDims == 4
+        return reshape(result, 2, 2, totalSols)
+    elseif totalIndependentDims == 9
+        return reshape(result, 3, 3, totalSols)
+    elseif totalIndependentDims == 81
+        return reshape(result, 3, 3, 3, 3, totalSols)
+    else
+        error("Unidentified result size of $totalIndependentDims")
+    end
+
 end
 
 function plotRbf(rbfInstance::Rbf)

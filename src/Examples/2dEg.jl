@@ -37,10 +37,11 @@ function Dim2_Eg()
     sp2 = zeros(3, noOfPickPts)
     fp2 = zeros(3, noOfPickPts)
     for i ∈ 1:noOfPickPts
-        sp2[:,i] = interpolateRbf(p2[i], rbf)
+        #sp2[:,i] = interpolateRbf(p2[i], rbf)
         fp2[:,i] = f(p2[i])
     end
     p2 = hcat(p2...)
+    sp2 = interpolateRbf(p2, rbf)
     plt1 = plot(p2[1,:], sp2[1,:], reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
     plot!(plt1, p2[1,:], fp2[1,:], label = "Actual Function Dim 1")
     plot!(plt1, p[1,:], sp[:,1], label = "Sample Points-$(size(p,2))", linealpha = 0.0, markershape = :circle)
