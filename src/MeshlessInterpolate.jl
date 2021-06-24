@@ -2,6 +2,7 @@ module MeshlessInterpolate
 using LinearAlgebra, Plots
 
 include("rbf.jl")
+include("interface.jl")
 
 #From rbf.jl
 export Rbf, createSpecimen, addSpecimen
