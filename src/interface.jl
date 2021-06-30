@@ -1,4 +1,3 @@
-include("rbf.jl")
 δ(mat1, mat2) = mat1 == mat2 ? 1.0 : 0.0
 
 function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, interfaceFunction::Function)

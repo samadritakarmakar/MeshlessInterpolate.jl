@@ -26,7 +26,7 @@ function Dim1_Eg()
     #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
     ϵ = 0.1#N/12
     println("OptimizedGaussianShapeParameter = ", ϵ)
-    rbf = generateRbf(p, sp, multiQuadratic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
+    rbf = generateRbf(p, sp, multiQuadratic, (ϵ,), method = :svd, cutOffRatio = 1e-16, λ = 1e-16)
     noOfPickPts =Int64(10*noOfSpcmn*abs(startPt-endPt))
     p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)
     sp2 = interpolateRbf(collect(p2)', rbf)
