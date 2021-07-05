@@ -1,3 +1,12 @@
+struct InterfaceRbf
+    refPositions::Array{Float64}
+    rbFunction::Function
+    rbfParameters::Tuple
+    w::Array{Float64}
+    interfaceFunction::Function
+end
+
+
 δ(mat1, mat2) = mat1 == mat2 ? 1.0 : 0.0
 
 function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, interfaceFunction::Function)
@@ -24,7 +33,15 @@ function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Abstrac
     return Symmetric(M)
 end
 
-function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf, interfaceFunction::Function)
+function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, interfaceFunction::Function)
+    if (size(coordArray, 2) == 1)
+        coordArray = coordArray'
+    end
+    w = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters, interfaceFunction)\specimen
+    return InterfaceRbf(coordArray, rbFunction, rbfParameters, w, interfaceFunction)
+end
+
+function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::InterfaceRbf)
     #=if (size(positions, 2) == 1)
         positions = positions'
     end=#
@@ -33,6 +50,7 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf, int
     rbFunction = rbfInstance.rbFunction
     rbfParameters = rbfInstance.rbfParameters
     w = rbfInstance.w
+    interfaceFunction = rbfInstance.interfaceFunction
     noOfSpecimens = length_specimen
     #=M = zeros(size(positions, 2), length_specimen)
     for col ∈ 1:noOfSpecimens
@@ -81,10 +99,11 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf, int
     end
 end
 
-function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, interfaceFunction::Function)
-    if (size(coordArray, 2) == 1)
-        coordArray = coordArray'
-    end
-    w = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters, interfaceFunction)\specimen
-    return Rbf(coordArray, rbFunction, rbfParameters, w)
+function plotRbf(rbfInstance::InterfaceRbf)
+    refPositions = rbfInstance.refPositions
+    rbFunction = rbfInstance.rbFunction
+    rbfParameters = rbfInstance.rbfParameters
+    w = rbfInstance.w
+    plotRbf(Rbf(refPositions, rbFunction, rbfParameters, w))
 end
+

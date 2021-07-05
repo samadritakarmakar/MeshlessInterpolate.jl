@@ -9,5 +9,6 @@ export Rbf, createSpecimen, addSpecimen
 export gaussian, multiQuadratic, inverseQuadratic, inverseMultiQuadratic, polyharmonic, mixed
 export getOptimizedGaussianShapeParameter
 export getDistance, generateRbfMatrix, generateRbf, interpolateRbf, plotRbf
-
+#From interface.jl
+export InterfaceRbf
 end # module

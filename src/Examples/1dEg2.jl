@@ -1,10 +1,11 @@
 
 using LinearAlgebra, SparseArrays, Plots, Tensors
+include("../rbf.jl")
 include("../interface.jl")
 Plots.pyplot()
 function Dim1_Eg2()
     #f(x) = x^2*abs(x)-abs(x)
-    f(x) = x >0.5 ? x^3 : x^2+1.0
+    f(x) = x >0.1 ? x^3 : x^2+1.0
     #f(x) = 1/(1+100.0*x^2)
 
     noOfSpcmn =10
@@ -12,7 +13,7 @@ function Dim1_Eg2()
     startPt = -1.0
     endPt = 1.0
     p = LinRange(startPt,endPt,noOfSpcmn)
-    interface(x) = x[1] > 0.5 ? 1.0 : 2.0
+    interface(x) = x[1] > 0.1 ? 1.0 : 2.0
     #p = cos.((2*collect(1:noOfSpcmn) .-1)*π ./(2*noOfSpcmn))
     #T = 2.0
     #sort!(p)
@@ -30,7 +31,7 @@ function Dim1_Eg2()
     p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)
     sp2 = zeros(noOfPickPts)
     for i ∈ 1:noOfPickPts
-        sp2[i] = interpolateRbf([p2[i]], rbf, interface)[1]
+        sp2[i] = interpolateRbf([p2[i]], rbf)[1]
     end
     #println(sp2)
     plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
