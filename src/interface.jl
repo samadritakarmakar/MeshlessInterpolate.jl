@@ -83,19 +83,34 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Interfac
             end
         end
     end
-    #println(M)
-    if totalIndependentDims == 1
-        return reshape(result, totalSols, 1)
-    elseif totalIndependentDims == 3
-        return reshape(result, 3, totalSols)
-    elseif totalIndependentDims == 4
-        return reshape(result, 2, 2, totalSols)
-    elseif totalIndependentDims == 9
-        return reshape(result, 3, 3, totalSols)
-    elseif totalIndependentDims == 81
-        return reshape(result, 3, 3, 3, 3, totalSols)
+    if totalSols == 1
+        if totalIndependentDims == 1
+            return reshape(result, 1)
+        elseif totalIndependentDims == 3
+            return reshape(result, 3)
+        elseif totalIndependentDims == 4
+            return reshape(result, 2, 2)
+        elseif totalIndependentDims == 9
+            return reshape(result, 3, 3)
+        elseif totalIndependentDims == 81
+            return reshape(result, 3, 3, 3, 3)
+        else
+            error("Unidentified result size of $totalIndependentDims")
+        end
     else
-        error("Unidentified result size of $totalIndependentDims")
+        if totalIndependentDims == 1
+            return reshape(result, totalSols, 1)
+        elseif totalIndependentDims == 3
+            return reshape(result, 3, totalSols)
+        elseif totalIndependentDims == 4
+            return reshape(result, 2, 2, totalSols)
+        elseif totalIndependentDims == 9
+            return reshape(result, 3, 3, totalSols)
+        elseif totalIndependentDims == 81
+            return reshape(result, 3, 3, 3, 3, totalSols)
+        else
+            error("Unidentified result size of $totalIndependentDims")
+        end
     end
 end
 
