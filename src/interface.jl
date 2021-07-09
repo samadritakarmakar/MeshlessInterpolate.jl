@@ -67,8 +67,8 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Interfac
     end
     return M*rbfInstance.w=#
     totalIndependentDims = size(rbfInstance.w, 2)
-    totalSols = size(positions, 2)
-    result = zeros(totalIndependentDims, totalSols)
+    result = totalSols == 1 ? zeros(totalIndependentDims) : zeros(totalIndependentDims, totalSols)
+    #result = zeros(totalIndependentDims, totalSols)
     M = zeros(totalSols, length_specimen)
     @Threads.threads for row ∈ 1:totalSols
         material2 = interfaceFunction(positions[:,row])
