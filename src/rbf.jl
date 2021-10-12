@@ -50,7 +50,8 @@ end
 
 function polyharmonic(r::Float64, parameter::Tuple{Float64} = (3, ))
     k, = parameter
-    return mod(k, 2) == 0 ? (r^(k))*log(r^r) : r^k
+    return r^k
+    #return mod(k, 2) == 0 ? (r^(k-1))*log(r^r) : r^k
 end
 
 function mixed(r::Float64, parameter::Tuple{Float64} = (1.0, ))

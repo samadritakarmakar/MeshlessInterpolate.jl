@@ -1,16 +1,16 @@
 using LinearAlgebra, SparseArrays, Plots, Tensors
 include("../rbf.jl")
-Plots.pyplot()
+#Plots.pyplot()
 function Dim1_Eg()
     #f(x) = exp(x*cos(3*π*x))
     #f(x) = x^2*abs(x)-abs(x)
     #f(x) = 1/(1+100.0*x^2)
     #f(x) = x >0.5 ? x^3+1.0 : x^2+1.0
-    #f(x) = sum(x.^2)+sum(x)+3.0
+    f(x) = sum(x.^2)+sum(x)+3.0
     #f(x) = 3x+2.0
-    f(x) = x >0.1 ? x^3 : x^2+1.0
+    #f(x) = x >0.1 ? x^3 : x^2+1.0
 
-    noOfSpcmn =10
+    noOfSpcmn =3
     N = noOfSpcmn-1
     startPt = -1.0
     endPt = 1.0
@@ -25,26 +25,26 @@ function Dim1_Eg()
     #println("α = ", α, " h^2 = ", h^2)
     #ϵ = 2.0#α/h#3.0
     #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
-    ϵ = 0.05#N/12
+    ϵ = 2.0#N/12
     println("OptimizedGaussianShapeParameter = ", ϵ)
-    rbf = generateRbf(p, sp, multiQuadratic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
+    rbf = generateRbf(p, sp, polyharmonic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
     noOfPickPts =Int64(10*noOfSpcmn*abs(startPt-endPt))
-    p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)
+    p2 = LinRange(2*startPt, 2*endPt, noOfPickPts)
     sp2 = interpolateRbf(collect(p2)', rbf)
     #println(sp2)
-    plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
+    #=plt1 = plot(p2, sp2, reuse = false, label = "RBF Interpolation: ϵ = $ϵ")
     plot!(plt1, p2, f.(p2), label = "Actual Function")
     plot!(plt1, p, sp, label = "Sample Points-$(length(p))", linealpha = 0.0, markershape = :circle)
     ylabel!("Value")
     xlabel!("Position")
-    display(plt1)
+    display(plt1)=#
 
     plt2 = plot(p2, (abs.(sp2-f.(p2))./abs.(f.(p2))*100), reuse = false, label = "%age Relative Error in Approximation")
     plot!(p, (sp-f.(p)), label = "Sample Points", linealpha = 0.0, markershape = :circle)
-    #=sp3 = zeros(length(p))
-    for i ∈ 1:length(p)
-        sp3[i] = interpolateRbf([p[i]], rbf)[1]
-    end=#
+    #sp3 = zeros(length(p))
+    #for i ∈ 1:length(p)
+    #    sp3[i] = interpolateRbf([p[i]], rbf)[1]
+    #end
     sp3 = interpolateRbf(collect(p)', rbf)
     plot!(p, (sp3-f.(p)), label = "Error at Sample Points", linealpha = 0.0, markershape = :circle)
     #xlims!(-2.0, 2.0)
@@ -52,6 +52,7 @@ function Dim1_Eg()
     ylabel!("%age Relative Error")
     xlabel!("Position")
     display(plt2)
-    plotRbf(rbf)=#
+    #plotRbf(rbf)=#
+
     return nothing
 end 
