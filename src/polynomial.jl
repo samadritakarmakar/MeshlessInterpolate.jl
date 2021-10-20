@@ -64,9 +64,9 @@
  end
 
  function getPolynomial(points::T, order::Int64 = 0) where T
-    if (size(points, 2) == 1)
-        points = points'
-    end
+    #if (size(points, 2) == 1)
+    #    points = points'
+    #end
     if size(points, 1) == 1
         return buildLinePolynomial(points, order)
     elseif size(points, 1) == 2
