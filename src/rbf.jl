@@ -1,8 +1,11 @@
 #using LinearAlgebra, SparseArrays, Plots, Tensors
+include("polynomial.jl")
 struct Rbf
     refPositions::Array{Float64}
     rbFunction::Function
     rbfParameters::Tuple
+    polynomialOrder::Int64
+    specimenLength::Int64
     w::Array{Float64}
 end
 
@@ -87,10 +90,13 @@ function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; 
     return sqrt(-log(δ))/r_max
 end
 
-function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple)
+function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1)
     #=if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end=#
+    if polynomialOrder >= 0
+        P = getPolynomial(coordArray, polynomialOrder)
+    end
     length_specimen = size(specimen, 1)
     noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
     #@assert noOfSpecimens == size(coordArray, 2) "Length_specimen/specimenDim must be equal to the number of columns in coordArray."
@@ -104,18 +110,29 @@ function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Abstrac
             M[row, col] = rbFunction(r, rbfParameters)
         end
     end
-    return Symmetric(M)
+    if polynomialOrder >= 0
+        M_main = zeros(size(M, 1)+size(P,2), size(M, 1)+size(P,2))
+        M_main[1:size(M, 1), 1:size(M, 1)] .= M
+        M_main[1:size(M, 1), size(M, 1)+1:size(M, 1)+size(P,2)] .= P
+        M_main[size(M, 1)+1:size(M, 1)+size(P,2), 1:size(P,1)] .= P'
+    else
+        M_main = M
+    end 
+    return Symmetric(M_main)
 end
 
 function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple;
-    method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4)
+    method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4, polynomialOrder::Int64 = -1)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
     if method == :linear
-        w = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters)\specimen
+        M = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters, polynomialOrder)
+        f = zeros(size(M,1), size(specimen, 2))
+        f[1:size(specimen, 1), :] .= specimen
+        w = M\f
     elseif method == :svd
-        M = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters)
+        
         U, λ, Vt = svd(M)
         invS = spzeros(length(λ), length(λ))
         i = 1
@@ -133,17 +150,18 @@ function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray
     else
         error("Option $method does not exist")
     end
-    return Rbf(coordArray, rbFunction, rbfParameters, w)
+    return Rbf(coordArray, rbFunction, rbfParameters, polynomialOrder, size(specimen, 1), w)
 end
 
 function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf)
     #=if (size(positions, 2) == 1)
         positions = positions'
     end=#
-    length_specimen = size(rbfInstance.w, 1)
+    length_specimen = rbfInstance.specimenLength#size(rbfInstance.w, 1)
     coordArray = rbfInstance.refPositions
     rbFunction = rbfInstance.rbFunction
     rbfParameters = rbfInstance.rbfParameters
+    polynomialOrder = rbfInstance.polynomialOrder
     w = rbfInstance.w
     noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
 
@@ -177,14 +195,17 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf)
     totalSols = size(positions, 2)
     result = totalSols == 1 ? zeros(totalIndependentDims) : zeros(totalIndependentDims, totalSols)
     #result = zeros(totalIndependentDims, totalSols)
-    M = zeros(totalSols, length_specimen)
+    M = zeros(totalSols, size(rbfInstance.w, 1))
+    if polynomialOrder >= 0
+        M[:, length_specimen+1:end] .= getPolynomial(positions, polynomialOrder)
+    end
     @Threads.threads for row ∈ 1:totalSols
         for col ∈ 1:length_specimen
             r = getDistance(positions[:,row], coordArray[:,col])
             M[row, col] = rbFunction(r, rbfParameters)
-        end
+        end      
         for independentDim ∈ 1:totalIndependentDims
-            for col ∈ 1:length_specimen
+            for col ∈ 1:size(rbfInstance.w, 1)#length_specimen
                 result[independentDim, row] += M[row, col]*w[col, independentDim]
             end
         end
