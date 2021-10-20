@@ -6,7 +6,7 @@
     return noOfNodes
  end
  
- function buildTetPolynomial(points::AbstractArray{Float64, 2}, order::Int64 = 1)
+ function buildTetPolynomial(points::AbstractArray{Float64}, order::Int64 = 1)
     @assert size(points, 1) == 3 "buildTetPolynomial is for 3rd dimension only!"
     noOfRowsCols = noOfNodesTet(order)
     P = ones(Float64, size(points, 2), noOfRowsCols)
@@ -23,7 +23,7 @@
     return P
  end
 
- function buildTriPolynomial(points::AbstractArray{Float64, 2}, order::Int64 = 0)
+ function buildTriPolynomial(points::AbstractArray{Float64}, order::Int64 = 0)
     @assert size(points, 1) == 2 "buildTriPolynomial is for 2nd dimension only!"
     noOfRowsCols = Int64(3+(order-1)*3+(order-2)*(order-1)/2)
     P = ones(Float64, size(points, 2), noOfRowsCols)
@@ -38,7 +38,7 @@
     return P
  end
  
- function buildLinePolynomial(points::AbstractArray{Float64, 2}, order::Int64 = 0)
+ function buildLinePolynomial(points::AbstractArray{Float64}, order::Int64 = 0)
     @assert size(points, 1) == 1 "buildLinePolynomial is for 1st dimension only!"
     noOfRowsCols = order+1
     P = ones(Float64, size(points, 2), noOfRowsCols)
