@@ -8,7 +8,7 @@ function Dim2_Eg()
     #f(x) = x^2+1e-3
     #f(x) = 3x+2.0
 
-    noOfSpcmn =31
+    noOfSpcmn = 13
     N = noOfSpcmn-1
     startPt = [-1.0, -1.0, -1.0]
     endPt = [1.0, 1.0, 1.0]
@@ -28,9 +28,10 @@ function Dim2_Eg()
     #println("α = ", α, " h^2 = ", h^2)
     #ϵ = 2.0#α/h#3.0
     #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
-    ϵ = 3.3#N/12
+    ϵ = 3.0#N/12
     #println("OptimizedGaussianShapeParameter = ", ϵ)
-    rbf = generateRbf(p, sp, polyharmonic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-10)
+    polynomialOrder = 1
+    rbf = generateRbf(p, sp, polyharmonic, (ϵ,), polynomialOrder, method = :linear, cutOffRatio = 1e-16, λ = 1e-10)
     
     noOfPickPts =Int64(10*noOfSpcmn*abs(startPt[1]-endPt[1]))
     p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)

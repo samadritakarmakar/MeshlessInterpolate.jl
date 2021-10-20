@@ -197,6 +197,8 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf)
     #result = zeros(totalIndependentDims, totalSols)
     M = zeros(totalSols, size(rbfInstance.w, 1))
     if polynomialOrder >= 0
+        println("size of M[:, length_specimen+1:end] = $(size(M[:, length_specimen+1:end]))")
+        println("size of getPolynomial(positions, polynomialOrder) = $(getPolynomial(positions, polynomialOrder))")
         M[:, length_specimen+1:end] .= getPolynomial(positions, polynomialOrder)
     end
     @Threads.threads for row ∈ 1:totalSols

@@ -15,7 +15,7 @@
         for power1 ∈ 0:currentOrder
             for power2 ∈ 0:(currentOrder-power1)
                 P[:,currentCol] = points[1, :].^abs(currentOrder-power1-power2).*points[2, :].^power2.*points[3, :].^power1
-                println("x^$(abs(currentOrder-power1-power2))*y^$power2*z^$power1")
+                #println("x^$(abs(currentOrder-power1-power2))*y^$power2*z^$power1")
                 currentCol += 1
             end
         end
