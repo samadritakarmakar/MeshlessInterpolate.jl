@@ -7,10 +7,10 @@ function Dim1_Eg()
     #f(x) = 1/(1+100.0*x^2)
     #f(x) = x >0.0 ? 2*x+1 : 4*x+ 2
     #f(x) = sum(x.^2)+sum(x)+3.0
-    f(x) = 3x+2.0
-    #f(x) = x >0.0 ? 4*x^2+ x + 1.0 : 2*x^2+ 2*x + 1.0
+    #f(x) = 3x+2.0
+    f(x) = x >0.0 ? x^2+ x + 1.0 : 2*x^2+ 2*x + 1.0
 
-    noOfSpcmn =4
+    noOfSpcmn =5
     N = noOfSpcmn-1
     startPt = -1.0
     endPt = 1.0
@@ -25,9 +25,10 @@ function Dim1_Eg()
     #println("α = ", α, " h^2 = ", h^2)
     #ϵ = 2.0#α/h#3.0
     #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
-    ϵ = 1.0#N/12
+    ϵ = 3.0#N/12
     println("OptimizedGaussianShapeParameter = ", ϵ)
-    rbf = generateRbf(p, sp, multiQuadratic, (ϵ,), method = :linear, cutOffRatio = 1e-16, λ = 1e-16, polynomialOrder = 1)
+    polynomialOrder = 2
+    rbf = generateRbf(p, sp, polyharmonic, (ϵ,), polynomialOrder, method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
     println("rbf weights = ")
     display(rbf.w)
     noOfPickPts =Int64(10*noOfSpcmn*abs(startPt-endPt))

@@ -121,8 +121,8 @@ function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Abstrac
     return Symmetric(M_main)
 end
 
-function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple;
-    method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4, polynomialOrder::Int64 = -1)
+function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1;
+    method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
     end
