@@ -1,12 +1,18 @@
 #using LinearAlgebra, SparseArrays, Plots, Tensors
 include("polynomial.jl")
-struct Rbf
+mutable struct Rbf
     refPositions::Array{Float64}
     rbFunction::Function
     rbfParameters::Tuple
     polynomialOrder::Int64
     specimenLength::Int64
     w::Array{Float64}
+end
+
+struct Loocv
+    start_ϵ::Float64
+    end_ϵ::Float64
+    noOfTrials::Int64
 end
 
 function createSpecimen(datatype::Type, defaultLength = 3)
@@ -41,6 +47,11 @@ function multiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
     return sqrt(1+(ϵ*r)^2)
 end
 
+function multiQuadratic2(r::Float64, parameter::Tuple{Float64}=(1.0,))
+    ϵ, =  parameter
+    return sqrt(ϵ+(r)^2)
+end
+
 function inverseQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
     ϵ, =  parameter
     return 1.0/(1+(ϵ*r)^2)
@@ -51,14 +62,22 @@ function inverseMultiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
     return 1.0/sqrt(1+(ϵ*r)^2)
 end
 
+function wendland_1_0(r::Float64, parameter::Tuple{Float64}=(1.0,))
+    R, = parameter
+    #println("r = $r")
+    return r/R < 1.0 ? (1.0 - (r/R)^2) : 0.0
+end
+
 function polyharmonic(r::Float64, parameter::Tuple{Float64} = (3, ))
     k, = parameter
     return r^k
     #return mod(k, 2) == 0 ? (r^(k-1))*log(r^r) : r^k
 end
 
-function mixed(r::Float64, parameter::Tuple{Float64} = (1.0, ))
-    return gaussian(r, parameter)+polyharmonic(r, (3.0,))
+function mixed(r::Float64, parameter::Tuple{Function, Float64, Function, Float64} = (multiQuadratic, 1.0, wendland_1_0, 1.0))
+    function1, param1, function2, param2 = parameter
+    #println("function2 = $(function2(r, (param2, )))")
+    return function1(r, (param1, ))*function2(r, (param2, ))
 end
 
 function getDistance(currentCoord::AbstractArray{Float64},coordRef::AbstractArray{Float64})
@@ -118,13 +137,20 @@ function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::Abstrac
     else
         M_main = M
     end 
+    #println(M_main)
     return Symmetric(M_main)
 end
 
-function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1;
+function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1, loocvSettings::Loocv = Loocv(0.0, 0.0, 0);
     method::Symbol = :linear, cutOffRatio = 1e-8, λ = 1e-4)
     if (size(coordArray, 2) == 1)
         coordArray = coordArray'
+    end
+    if (loocvSettings.start_ϵ != 0.0 && loocvSettings.end_ϵ !=0.0 && loocvSettings.noOfTrials != 0)
+        
+        rbfParameters = (loocv(coordArray, specimen, rbFunction, 
+        loocvSettings.start_ϵ, loocvSettings.end_ϵ, loocvSettings.noOfTrials),)
+        println("rbfParameters = $rbfParameters")
     end
     if method == :linear
         M = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters, polynomialOrder)

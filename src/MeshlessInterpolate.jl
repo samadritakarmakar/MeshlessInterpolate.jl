@@ -3,7 +3,7 @@ using LinearAlgebra, Plots
 
 include("rbf.jl")
 include("interface.jl")
-
+include("loocv.jl")
 
 #From rbf.jl
 export Rbf, createSpecimen, addSpecimen
@@ -14,4 +14,6 @@ export getDistance, generateRbfMatrix, generateRbf, interpolateRbf, plotRbf
 export InterfaceRbf
 #From polynomial.jl
 export buildLinePolynomial, buildTetPolynomial, buildTetPolynomial, getPolynomial
+#From loocv.jl
+export loocv
 end # module
