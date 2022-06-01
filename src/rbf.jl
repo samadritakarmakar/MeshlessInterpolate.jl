@@ -243,8 +243,12 @@ function interpolateRbf(positions::AbstractArray{Float64}, rbfInstance::Rbf)
     if totalSols == 1
         if totalIndependentDims == 1
             return reshape(result, 1)
+        #Assumption is the solution is part of a fem solution vector
+        elseif totalIndependentDims == 2 
+            return reshape(result, 2)
         elseif totalIndependentDims == 3
             return reshape(result, 3)
+        #####Assumption ends here
         elseif totalIndependentDims == 4
             return reshape(result, 2, 2)
         elseif totalIndependentDims == 9
