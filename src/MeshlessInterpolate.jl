@@ -18,5 +18,5 @@ export buildLinePolynomial, buildTetPolynomial, buildTetPolynomial, getPolynomia
 #From loocv.jl
 export loocv
 #From polyRegression
-export getSamplePolynomial, getModelCoeffMatrix, getPolyRegressionOutput
+export getSpecimenPolynomial, getModelCoeffMatrix, getPolyRegressionOutput
 end # module
