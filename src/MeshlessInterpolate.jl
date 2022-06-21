@@ -4,6 +4,7 @@ using LinearAlgebra, Plots
 include("rbf.jl")
 include("interface.jl")
 include("loocv.jl")
+include("polyRegression.jl")
 
 #From rbf.jl
 export Rbf, createSpecimen, addSpecimen
@@ -16,4 +17,6 @@ export InterfaceRbf
 export buildLinePolynomial, buildTetPolynomial, buildTetPolynomial, getPolynomial
 #From loocv.jl
 export loocv
+#From polyRegression
+export getSamplePolynomial, getModelCoeffMatrix, getPolyRegressionOutput
 end # module

@@ -8,11 +8,11 @@ function Dim1_Eg()
     #f(x) = abs(x)
     f(x) = 1/(1+100.0*x^2)
     #f(x) = x >0.0 ? 2*x+1 : 5*x+ 50
-    #f(x) = sum(x.^2)+sum(x)+3.0
-    f(x) = 3*x.^2+2.0
+    #f(x) = -sum(x.^2)+sum(x)+3.0
+    #f(x) = x<0 ? 2x-4 : -3x-4
     #f(x) = x >0.0 ? x^2+ x + 1.0 : 2*x^2+ 2*x + 1.0
 
-    noOfSpcmn = 3
+    noOfSpcmn = 30
     N = noOfSpcmn-1
     startPt = -2.0
     endPt = 2.0
@@ -25,24 +25,24 @@ function Dim1_Eg()
     #α = 1/N^(-1/4)
     #h = abs(startPt-endPt)/N
     #println("α = ", α, " h^2 = ", h^2)
-    ϵ = 0.1#α/h#3.0
+    ϵ = 0.9#α/h#3.0
     #ϵ = getOptimizedGaussianShapeParameter(p, distantRbfVal = 1e-200)
     #ϵ = loocv(p, sp, multiQuadratic, 0.003, 2.0, 60)
     #ϵ = 1.0#N/12
     println("OptimizedGaussianShapeParameter = ", ϵ)
 
-    polynomialOrder = 2
+    polynomialOrder = 0
     #rbf = generateRbf(p, sp,  mixed, (inverseMultiQuadratic, ϵ, wendland_1_0, 1.5*(endPt-startPt)/(noOfSpcmn-1)), polynomialOrder, method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
-    rbf = generateRbf(p, sp,  multiQuadratic, (ϵ,), polynomialOrder, method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
+    rbf = generateRbf(p, sp,  inverseMultiQuadratic, (ϵ,), polynomialOrder, method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
     #rbf = generateRbf(p, sp,  multiQuadratic2, (ϵ,), polynomialOrder, loocvSettings, method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
     #rbf = generateRbf(p, sp,  wendland_1_0, (2.0*(endPt-startPt)/(noOfSpcmn-1),), polynomialOrder, method = :linear, cutOffRatio = 1e-16, λ = 1e-16)
     #println("rbf weights = ")
     #display(rbf.w)
     noOfPickPts =Int64(10*noOfSpcmn*abs(startPt-endPt))
-    p2 = LinRange(2.0*startPt, 2.0*endPt, noOfPickPts)
+    p2 = LinRange(1.0*startPt, 1.0*endPt, noOfPickPts)
     sp2 = interpolateRbf(collect(p2)', rbf)
-    println(sp2)
-    plt1 = plot(collect(p2), sp2, reuse = false, label = "RBF Interpolation: ϵ = $(rbf.rbfParameters[1])", legend=:bottomright)
+    #println(sp2)
+    plt1 = plot(collect(p2), sp2, reuse = false, label = "RBF Interpolation: ϵ = $(rbf.rbfParameters[1])", legend=:topright)
     plot!(plt1, p2, f.(p2), label = "Actual Function")
     plot!(plt1, p, sp, label = "Sample Points-$(length(p))", linealpha = 0.0, markershape = :circle)
     ylabel!("Value")
