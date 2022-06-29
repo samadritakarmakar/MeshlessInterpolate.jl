@@ -12,6 +12,12 @@ function getModelCoeffMatrix(specimens::AbstractVecOrMat{Float64}, specimenPoint
     return getSpecimenPolynomial(specimenPoints, order)\specimens
 end
 
+function getRidgeModelCoeffMatrix(specimens::AbstractVecOrMat{Float64}, specimenPoints::AbstractVecOrMat{Float64}, order::Int64, λ::Float64)
+    P = getSpecimenPolynomial(specimenPoints, order)
+    PtP = P' * P
+    return (PtP .+ λ*one(PtP))\(P'*specimens)
+end
+
 function getPolyRegressionOutput(newPoints::AbstractVector{Float64}, coeffMatrix::AbstractVecOrMat{Float64}, order::Int64)
     r = getPolynomial(newPoints, order)*coeffMatrix
     sizeCoeffMatrix = size(coeffMatrix)
