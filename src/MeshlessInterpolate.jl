@@ -1,6 +1,7 @@
 module MeshlessInterpolate
 using LinearAlgebra, Plots
 
+include("polynomial.jl")
 include("rbf.jl")
 include("interface.jl")
 include("loocv.jl")
@@ -19,4 +20,5 @@ export buildLinePolynomial, buildTetPolynomial, buildTetPolynomial, getPolynomia
 export loocv
 #From polyRegression
 export getSpecimenPolynomial, getModelCoeffMatrix, getRidgeModelCoeffMatrix, getPolyRegressionOutput
+export getWeightedModelCoeffMatrix
 end # module

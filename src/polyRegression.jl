@@ -1,5 +1,5 @@
 using LinearAlgebra
-include("polynomial.jl")
+#include("polynomial.jl")
 
 function getSpecimenPolynomial(specimenPoints::AbstractVector{Float64}, order::Int64)
     return getPolynomial(specimenPoints', order)

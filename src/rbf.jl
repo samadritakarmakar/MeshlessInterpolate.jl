@@ -1,5 +1,5 @@
 #using LinearAlgebra, SparseArrays, Plots, Tensors
-include("polynomial.jl")
+#include("polynomial.jl")
 mutable struct Rbf
     refPositions::Array{Float64}
     rbFunction::Function
