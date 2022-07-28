@@ -6,8 +6,8 @@ function testRegressionKkt()
     #constrainY = [0.0, 0.0]
     #constrainY = [0.21, 0.2407]
     #constrainY = [0.21, 0.0]
-    #constrainY = [0.20963, 0.2408]
-    constrainY = [0.0, 0.2408]
+    constrainY = [0.20963, 0.2408]
+    #constrainY = [0.0, 0.2408]
     Pc = getPolynomial([constrainX[1]], order)
     for constrainNo ∈ 2:length(constrainX)
         Pc = vcat(Pc, getPolynomial([constrainX[constrainNo]], order))

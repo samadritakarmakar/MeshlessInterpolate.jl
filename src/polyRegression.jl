@@ -13,13 +13,39 @@ function getModelCoeffMatrix(specimens::AbstractVecOrMat{Float64}, specimenPoint
     return getSpecimenPolynomial(specimenPoints, order)\specimens
 end
 
+function getWeightedModelCoeffMatrix(specimens::AbstractVecOrMat{Float64}, specimenPoints::AbstractVecOrMat{Float64}, 
+    weightMatrix::AbstractMatrix{Float64}, order::Int64)
+    P = getSpecimenPolynomial(specimenPoints, order)
+    return (P'*weightMatrix*P)\(P'*weightMatrix*specimens)
+end
+
 function getRidgeModelCoeffMatrix(specimens::AbstractVecOrMat{Float64}, specimenPoints::AbstractVecOrMat{Float64}, order::Int64, λ::Float64)
     P = getSpecimenPolynomial(specimenPoints, order)
     PtP = P' * P
     return (PtP .+ λ*one(PtP))\(P'*specimens)
 end
 
-function getActivePenalties(gvals::AbstractVector{Float64}, g_greater_0s_Original::Array{Int64})
+function getPolyRegressionOutput(newPoints::AbstractVector{Float64}, coeffMatrix::AbstractVecOrMat{Float64}, order::Int64)
+    r = getPolynomial(newPoints, order)*coeffMatrix
+    sizeCoeffMatrix = size(coeffMatrix)
+    try
+        if sizeCoeffMatrix[2] == 1
+            return r[1]  #is a scalar
+        elseif sizeCoeffMatrix[2] <=3
+            return reshape(r, sizeCoeffMatrix[2])
+        elseif sizeCoeffMatrix[2] <=9
+            sqrtSize = Int64(sqrt(sizeCoeffMatrix[2]))
+            return reshape(r, sqrtSize, sqrtSize)
+        elseif sizeCoeffMatrix[2] <=81
+            root4 = Int64(sizeCoeffMatrix[2]^0.25)
+            return reshape(r, root4, root4, root4, root4)
+        end
+    catch
+        error("Cannot reshape resulting vector after regression with coeffMatrix column size $(sizeCoeffMatrix[2])")
+    end
+end
+
+#=function getActivePenalties(gvals::AbstractVector{Float64}, g_greater_0s_Original::Array{Int64})
     #λlength = 0
     g_greater_0s = Int64[]
     for i ∈ 1:length(gvals)
@@ -31,7 +57,8 @@ function getActivePenalties(gvals::AbstractVector{Float64}, g_greater_0s_Origina
     if length(g_greater_0s) > 0
         return g_greater_0s
     elseif length(g_greater_0s_Original) > 0
-        return [g_greater_0s_Original[1]] #at least 1 lagrange stays
+        #return [g_greater_0s_Original[1]] #at least 1 lagrange stays
+        return [argmax(gvals)]
     end
     return g_greater_0s
 end
@@ -125,24 +152,4 @@ function getModelCoeffMatrixKkt(specimens::AbstractVecOrMat{Float64}, specimenPo
         grad_E = ∇E(β, λ)
     end
     return β
-end 
-
-function getPolyRegressionOutput(newPoints::AbstractVector{Float64}, coeffMatrix::AbstractVecOrMat{Float64}, order::Int64)
-    r = getPolynomial(newPoints, order)*coeffMatrix
-    sizeCoeffMatrix = size(coeffMatrix)
-    try
-        if sizeCoeffMatrix[2] == 1
-            return r[1]  #is a scalar
-        elseif sizeCoeffMatrix[2] <=3
-            return reshape(r, sizeCoeffMatrix[2])
-        elseif sizeCoeffMatrix[2] <=9
-            sqrtSize = Int64(sqrt(sizeCoeffMatrix[2]))
-            return reshape(r, sqrtSize, sqrtSize)
-        elseif sizeCoeffMatrix[2] <=81
-            root4 = Int64(sizeCoeffMatrix[2]^0.25)
-            return reshape(r, root4, root4, root4, root4)
-        end
-    catch
-        error("Cannot reshape resulting vector after regression with coeffMatrix column size $(sizeCoeffMatrix[2])")
-    end
-end
+end =#
