@@ -25,6 +25,33 @@ function getRidgeModelCoeffMatrix(specimens::AbstractVecOrMat{Float64}, specimen
     return (PtP .+ λ*one(PtP))\(P'*specimens)
 end
 
+"""Function that return Coefficients created out for the error model E = ||W(𝐏(x_a) β - f)||² + λ P(x_b) β
+where x_a are sample points and x_b are points where a condition has to be satisfied."""
+
+function getLinearWeighetedLsConstrainedCoeffs(specimens::AbstractVecOrMat{Float64}, specimenPoints::AbstractVecOrMat{Float64}, 
+    weightMatrix::AbstractMatrix{Float64}, lagrangePointSpecimens::AbstractVecOrMat{Float64}, 
+    lagrangePoints::AbstractVecOrMat{Float64}, order::Int64)
+
+    P = getSpecimenPolynomial(specimenPoints, order)
+    Pc = getSpecimenPolynomial(lagrangePoints, order)
+    W = weightMatrix
+    WP = W*P
+    lβ = size(P, 2)
+    lλ = size(lagrangePoints, 1)
+    M = zeros(lβ+lλ, lβ+lλ)
+    M[1:lβ, 1:lβ] .= 2 .* WP' * WP
+    b = zeros(lβ+lλ)
+    b[1:lβ] .= 2 .* WP'*specimens
+    if lλ > 0
+        M[lβ+1:lβ+lλ, 1:lβ] .= Pc
+        b[1+lβ:lβ+lλ] .= lagrangePointSpecimens
+    end
+    #println("M = ")
+    display(Symmetric(M, :L))
+    βλc = Symmetric(M, :L)\b
+    return @view βλc[1:lβ]
+end
+
 function getPolyRegressionOutput(newPoints::AbstractVector{Float64}, coeffMatrix::AbstractVecOrMat{Float64}, order::Int64)
     r = getPolynomial(newPoints, order)*coeffMatrix
     sizeCoeffMatrix = size(coeffMatrix)

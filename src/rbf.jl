@@ -62,11 +62,30 @@ function inverseMultiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
     return 1.0/sqrt(1+(ϵ*r)^2)
 end
 
-function wendland_1_0(r::Float64, parameter::Tuple{Float64}=(1.0,))
-    R, = parameter
+function wendland_1_0(distance::Float64, cutOffRadius::Tuple{Float64}=(1.0,))
+    r = distance/cutOffRadius[1]
     #println("r = $r")
-    return r/R < 1.0 ? (1.0 - (r/R)^2) : 0.0
+    return r < 1.0 ? (1.0 - r)^2 : 0.0
 end
+
+#=function wendland_2_0(distance::Float64, cutOffRadius::Tuple{Float64}=(1.0,))
+    r = distance/cutOffRadius[1]
+    #println("r = $r")
+    return r < 1.0 ? (1.0 - r)^4 *(4.0 * r + 1.0) : 0.0
+end
+
+function wendland_4_0(distance::Float64, cutOffRadius::Tuple{Float64}=(1.0,))
+    r = distance/cutOffRadius[1]
+    #println("r = $r")
+    return r < 1.0 ? (1.0 - r)^6 * (35.0 * r^2 + 18.0 * r + 3.0) : 0.0
+end
+
+function wendland_6_0(distance::Float64, cutOffRadius::Tuple{Float64}=(1.0,))
+    r = distance/cutOffRadius[1]
+    #println("r = $r")
+    return r < 1.0 ? (1.0 - r)^8* (32.0 * r^3 + 25 * r^2 + 8.0 * r + 1.0) : 0.0
+end=#
+
 
 function polyharmonic(r::Float64, parameter::Tuple{Float64} = (3, ))
     k, = parameter
