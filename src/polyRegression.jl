@@ -37,7 +37,7 @@ function getLinearWeighetedLsConstrainedCoeffs(specimens::AbstractVecOrMat{Float
     W = weightMatrix
     WP = W*P
     lβ = size(P, 2)
-    lλ = size(lagrangePoints, 1)
+    lλ = size(lagrangePointSpecimens, 1)
     M = zeros(lβ+lλ, lβ+lλ)
     M[1:lβ, 1:lβ] .= 2 .* WP' * WP
     b = zeros(lβ+lλ, size(specimens, 2))
@@ -47,7 +47,7 @@ function getLinearWeighetedLsConstrainedCoeffs(specimens::AbstractVecOrMat{Float
         b[1+lβ:lβ+lλ, :] .= lagrangePointSpecimens
     end
     #println("M = ")
-    display(Symmetric(M, :L))
+    #display(Symmetric(M, :L))
     βλc = Symmetric(M, :L)\b
     return @view βλc[1:lβ, :]
 end
