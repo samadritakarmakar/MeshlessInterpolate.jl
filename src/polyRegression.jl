@@ -41,7 +41,7 @@ function getLinearWeighetedLsConstrainedCoeffs(specimens::AbstractVecOrMat{Float
     M = zeros(lβ+lλ, lβ+lλ)
     M[1:lβ, 1:lβ] .= 2 .* WP' * WP
     b = zeros(lβ+lλ, size(specimens, 2))
-    b[1:lβ, :] .= 2 .* WP'*specimens
+    b[1:lβ, :] .= 2 .* WP'*W*specimens
     if lλ > 0
         M[lβ+1:lβ+lλ, 1:lβ] .= Pc
         b[1+lβ:lβ+lλ, :] .= lagrangePointSpecimens
