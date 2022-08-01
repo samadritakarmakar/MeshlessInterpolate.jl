@@ -40,8 +40,8 @@ function getLinearWeighetedLsConstrainedCoeffs(specimens::AbstractVecOrMat{Float
     lλ = size(lagrangePoints, 1)
     M = zeros(lβ+lλ, lβ+lλ)
     M[1:lβ, 1:lβ] .= 2 .* WP' * WP
-    b = zeros(lβ+lλ)
-    b[1:lβ] .= 2 .* WP'*specimens
+    b = zeros(lβ+lλ, size(specimens, 2))
+    b[1:lβ, :] .= 2 .* WP'*specimens
     if lλ > 0
         M[lβ+1:lβ+lλ, 1:lβ] .= Pc
         b[1+lβ:lβ+lλ] .= lagrangePointSpecimens
@@ -49,7 +49,7 @@ function getLinearWeighetedLsConstrainedCoeffs(specimens::AbstractVecOrMat{Float
     #println("M = ")
     display(Symmetric(M, :L))
     βλc = Symmetric(M, :L)\b
-    return @view βλc[1:lβ]
+    return @view βλc[1:lβ, :]
 end
 
 function getPolyRegressionOutput(newPoints::AbstractVector{Float64}, coeffMatrix::AbstractVecOrMat{Float64}, order::Int64)
