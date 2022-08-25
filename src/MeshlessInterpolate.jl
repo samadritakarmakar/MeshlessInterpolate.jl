@@ -17,6 +17,7 @@ export getDistance, generateRbfMatrix, generateRbf, interpolateRbf#, plotRbf
 export InterfaceRbf
 #From polynomial.jl
 export buildLinePolynomial, buildTetPolynomial, buildTetPolynomial, getPolynomial
+export getPolynomialJacobian
 #From loocv.jl
 export loocv
 #From polyRegression
