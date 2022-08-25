@@ -6,10 +6,10 @@
     return noOfNodes
  end
  
- function buildTetPolynomial(points::AbstractArray{Float64}, order::Int64 = 1)
+ function buildTetPolynomial(points::AbstractArray{T}, order::Int64 = 1) where T
     @assert size(points, 1) == 3 "buildTetPolynomial is for 3rd dimension only!"
     noOfRowsCols = noOfNodesTet(order)
-    P = ones(Float64, size(points, 2), noOfRowsCols)
+    P = ones(T, size(points, 2), noOfRowsCols)
     currentCol = 1
     for currentOrder ∈ 0:order
         for power1 ∈ 0:currentOrder
@@ -23,10 +23,10 @@
     return P
  end
 
- function buildTriPolynomial(points::AbstractArray{Float64}, order::Int64 = 0)
+ function buildTriPolynomial(points::AbstractArray{T}, order::Int64 = 0) where T
     @assert size(points, 1) == 2 "buildTriPolynomial is for 2nd dimension only!"
     noOfRowsCols = Int64(3+(order-1)*3+(order-2)*(order-1)/2)
-    P = ones(Float64, size(points, 2), noOfRowsCols)
+    P = ones(T, size(points, 2), noOfRowsCols)
     currentCol = 1
     for currentOrder ∈ 0:order
         for power ∈ 0:currentOrder
@@ -38,10 +38,10 @@
     return P
  end
  
- function buildLinePolynomial(points::AbstractArray{Float64}, order::Int64 = 0)
+ function buildLinePolynomial(points::AbstractArray{T}, order::Int64 = 0) where T
     @assert size(points, 1) == 1 "buildLinePolynomial is for 1st dimension only!"
     noOfRowsCols = order+1
-    P = ones(Float64, size(points, 2), noOfRowsCols)
+    P = ones(T, size(points, 2), noOfRowsCols)
     currentCol = 1
     for currentOrder ∈ 0:order
         P[:,currentCol] = points[1, :].^currentOrder
@@ -51,9 +51,9 @@
     return P
  end
  
- function buildLinePolynomial(point::Float64, order::Int64 = 0)
+ function buildLinePolynomial(point::T, order::Int64 = 0) where T
     noOfRowsCols = order+1
-    P = ones(Float64, 1, noOfRowsCols)
+    P = ones(T, 1, noOfRowsCols)
     currentCol = 1
     for currentOrder ∈ 0:order
         P[:,currentCol] = point.^currentOrder
@@ -74,4 +74,12 @@
     elseif size(points, 1) == 3
         return buildTetPolynomial(points, order)
     end
+ end
+
+
+ """Returns jacobian of polynomial at a point. Each each row represents an element of the polynomial
+ and each column represents diffentation with a dimension"""
+ function getPolynomialJacobian(point::AbstractVector{Float64}, order::Int64 = 0)
+    P(x::T) where T = getPolynomial(x, order)
+    ForwardDiff.jacobian(P, point)
  end
