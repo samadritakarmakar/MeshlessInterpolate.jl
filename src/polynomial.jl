@@ -77,9 +77,9 @@
  end
 
 
- """Returns jacobian of polynomial at a point. Each each row represents an element of the polynomial
- and each column represents diffentation with a dimension"""
+ """Returns jacobian of polynomial at a point. Each each row represents diffentation with a dimension
+ and each column represents an element of the polynomial"""
  function getPolynomialJacobian(point::AbstractVector{Float64}, order::Int64 = 0)
     P(x::T) where T = getPolynomial(x, order)
-    ForwardDiff.jacobian(P, point)
+    (ForwardDiff.jacobian(P, point))'
  end
