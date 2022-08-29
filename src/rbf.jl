@@ -1,4 +1,4 @@
-#using LinearAlgebra, SparseArrays, Plots, Tensors
+#using LinearAlgebra
 #include("polynomial.jl")
 mutable struct Rbf
     refPositions::Array{Float64}
@@ -37,32 +37,32 @@ function addSpecimen(specimen::Array{Float64}, data::AbstractArray{Float64})
     return vcat(specimen, (data[1:end])')
 end
 
-function gaussian(r::Float64, parameter::Tuple{Float64}=(1.0,))
+function gaussian(r::T, parameter::Tuple{Float64}=(1.0,)) where T
     ϵ, =  parameter
     return exp(-(ϵ*r)^2)
 end
 
-function multiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
+function multiQuadratic(r::T, parameter::Tuple{Float64}=(1.0,)) where T
     ϵ, =  parameter
     return sqrt(1+(ϵ*r)^2)
 end
 
-function multiQuadratic2(r::Float64, parameter::Tuple{Float64}=(1.0,))
+function multiQuadratic2(r::T, parameter::Tuple{Float64}=(1.0,)) where T
     ϵ, =  parameter
     return sqrt(ϵ+(r)^2)
 end
 
-function inverseQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
+function inverseQuadratic(r::T, parameter::Tuple{Float64}=(1.0,)) where T
     ϵ, =  parameter
     return 1.0/(1+(ϵ*r)^2)
 end
 
-function inverseMultiQuadratic(r::Float64, parameter::Tuple{Float64}=(1.0,))
+function inverseMultiQuadratic(r::T, parameter::Tuple{Float64}=(1.0,)) where T
     ϵ, =  parameter
     return 1.0/sqrt(1+(ϵ*r)^2)
 end
 
-function wendland_1_0(distance::Float64, cutOffRadius::Tuple{Float64}=(1.0,))
+function wendland_1_0(distance::T, cutOffRadius::Tuple{Float64}=(1.0,)) where T
     r = distance/cutOffRadius[1]
     #println("r = $r")
     return r < 1.0 ? (1.0 - r)^2 : 0.0
@@ -87,10 +87,9 @@ function wendland_6_0(distance::Float64, cutOffRadius::Tuple{Float64}=(1.0,))
 end=#
 
 
-function polyharmonic(r::Float64, parameter::Tuple{Float64} = (3, ))
+function polyharmonic(r::T, parameter::Tuple{Float64} = (3.0, )) where T
     k, = parameter
-    return r^k
-    #return mod(k, 2) == 0 ? (r^(k-1))*log(r^r) : r^k
+    return mod(k, 2) == 0 ? (r^(k-1))*log(r^r) : r^k
 end
 
 function mixed(r::Float64, parameter::Tuple{Function, Float64, Function, Float64} = (multiQuadratic, 1.0, wendland_1_0, 1.0))
@@ -102,7 +101,7 @@ end
 function getDistance(currentCoord::AbstractArray{Float64},coordRef::AbstractArray{Float64})
     #println("currentCoord = ", currentCoord)
     #println("coordRef = ", coordRef)
-    return norm(currentCoord - coordRef)
+    return norm(currentCoord .- coordRef)
 end
 
 function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; distantRbfVal = 1e-200)
@@ -128,36 +127,65 @@ function getOptimizedGaussianShapeParameter(coordArray::AbstractArray{Float64}; 
     return sqrt(-log(δ))/r_max
 end
 
-function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1)
-    #=if (size(coordArray, 2) == 1)
-        coordArray = coordArray'
-    end=#
+"""Generates RBF matrix for a Matrix rand(3)of coordinates with dimension (dim, no of Points)"""
+function generateRbfMatrix(coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1)
+
+    length_specimen = size(coordArray, 2)
+    noOfSpecimens = length_specimen
     if polynomialOrder >= 0
         P = getPolynomial(coordArray, polynomialOrder)
+        M = zeros(length_specimen+size(P,2), length_specimen+size(P,2))
+        M[length_specimen+1:length_specimen+size(P,2), 1:size(P,1)] .= P'
+    else
+        M = zeros(length_specimen, length_specimen)
     end
-    length_specimen = size(specimen, 1)
-    noOfSpecimens = length_specimen#Int64(length_specimen/specimenDim)
-    #@assert noOfSpecimens == size(coordArray, 2) "Length_specimen/specimenDim must be equal to the number of columns in coordArray."
-    M = zeros(length_specimen, length_specimen)
+    #M = zeros(length_specimen, length_specimen)
+    if length_specimen == 1 && polynomialOrder < 0
+        M[1,1] = 1.0
+        return Symmetric(M, :L)
+    end
     for col ∈ 1:noOfSpecimens
         refCoord = coordArray[:,col]
-        for row ∈ 1:noOfSpecimens
+        for row ∈ col:noOfSpecimens
             r = getDistance(coordArray[:,row], refCoord)
-            #rbfVal = rbFunction(r, rbfParameters)
-            #M[row, col] = rbfVal
             M[row, col] = rbFunction(r, rbfParameters)
         end
     end
+    return Symmetric(M, :L)
+end
+
+
+
+"""Generates RBF matrix for a Matrix of coordinates with dimension (dim, no of Points). Kept for backward compatibility."""
+function generateRbfMatrix(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1)
+    generateRbfMatrix(coordArray, rbFunction, rbfParameters, polynomialOrder)
+end
+
+function generateRbfRowForPoint(point::AbstractVector{T}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1) where T
+    dists = point .- coordArray
+    length_specimen = size(dists, 2)
     if polynomialOrder >= 0
-        M_main = zeros(size(M, 1)+size(P,2), size(M, 1)+size(P,2))
-        M_main[1:size(M, 1), 1:size(M, 1)] .= M
-        M_main[1:size(M, 1), size(M, 1)+1:size(M, 1)+size(P,2)] .= P
-        M_main[size(M, 1)+1:size(M, 1)+size(P,2), 1:size(P,1)] .= P'
+        P = getPolynomial(point)
+        M = zeros(T, 1, size(dists, 2)+size(P,2))
+        M[1, size(dists, 2)+1:size(dists, 2)+size(P,2)] = P
     else
-        M_main = M
-    end 
-    #println(M_main)
-    return Symmetric(M_main)
+        M = zeros(T, 1, size(dists, 2))
+    end
+    if length_specimen == 1 && polynomialOrder < 0
+        M[1,1] = 1.0
+        return M
+    end
+    i = 1
+    for dist ∈ eachcol(dists)
+        M[i] = rbFunction(norm(dist), rbfParameters)
+        i += 1
+    end
+    return M
+end
+
+function generateGradRbfRowForPoint(point::AbstractVector{Float64}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1) where T
+    f(x::T) where T = generateRbfRowForPoint(x, coordArray, rbFunction, rbfParameters, polynomialOrder)
+    return ForwardDiff.jacobian(f, point)
 end
 
 function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1, loocvSettings::Loocv = Loocv(0.0, 0.0, 0);

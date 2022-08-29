@@ -13,6 +13,7 @@ export gaussian, multiQuadratic, inverseQuadratic, inverseMultiQuadratic, polyha
 export wendland_1_0, wendland_2_0, wendland_4_0, wendland_6_0
 export getOptimizedGaussianShapeParameter
 export getDistance, generateRbfMatrix, generateRbf, interpolateRbf#, plotRbf
+export generateRbfRowForPoint, generateGradRbfRowForPoint
 #From interface.jl
 export InterfaceRbf
 #From polynomial.jl
