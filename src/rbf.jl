@@ -183,9 +183,11 @@ function generateRbfRowForPoint(point::AbstractVector{T}, coordArray::AbstractAr
     return M
 end
 
+"""Generates gradient for a row of RBF points. The output is ((rbf+P) x dim) Matrix. (rbf+P) is the sum of RBF points in the matrix
+and P is the size of the polynomial that is added to the RBF for better extrapolation properties."""
 function generateGradRbfRowForPoint(point::AbstractVector{Float64}, coordArray::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1) where T
     f(x::T) where T = generateRbfRowForPoint(x, coordArray, rbFunction, rbfParameters, polynomialOrder)
-    return ForwardDiff.jacobian(f, point)
+    return ForwardDiff.jacobian(f, point)'
 end
 
 function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray{Float64}, rbFunction::Function, rbfParameters::Tuple, polynomialOrder::Int64 = -1, loocvSettings::Loocv = Loocv(0.0, 0.0, 0);
@@ -197,7 +199,7 @@ function generateRbf(coordArray::AbstractArray{Float64}, specimen::AbstractArray
         
         rbfParameters = (loocv(coordArray, specimen, rbFunction, 
         loocvSettings.start_ϵ, loocvSettings.end_ϵ, loocvSettings.noOfTrials),)
-        println("rbfParameters = $rbfParameters")
+        #println("rbfParameters = $rbfParameters")
     end
     if method == :linear
         M = generateRbfMatrix(coordArray, specimen, rbFunction, rbfParameters, polynomialOrder)
